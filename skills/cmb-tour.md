@@ -6,7 +6,7 @@ description: Tour of the CMB Data server - Planck PR3 component-separated CMB ma
 # CMB Data server tour (map -> power spectrum -> own fit -> compare)
 
 Use one `output_dir` (e.g. `output/tour`). Steps 2-4 are local and bundled; step 1 downloads
-~600 MB once (cached in `~/.cache/cosmo-mcp/cmb-data-mcp-server`); step 6 downloads 65 MB.
+~600 MB once (cached in `~/.cache/cosmo-mcp/cmb-data-server`); step 6 downloads 65 MB.
 
 ## 0. Discover
 `list_cmb_datasets()` -> 10 datasets; with catalogs / summary statistics / published results: 1/8/3.

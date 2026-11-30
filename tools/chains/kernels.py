@@ -62,7 +62,7 @@ def _download(url: str, dest: Path) -> Path:
     if dest.is_file() and dest.stat().st_size > 0:
         return dest
     tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": "cmb-data-mcp-server/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "cmb-data-server/0.1"})
     with urllib.request.urlopen(req, timeout=600) as r, open(tmp, "wb") as fh:
         while True:
             block = r.read(1 << 20)

@@ -7,7 +7,7 @@ description: From map to power spectrum - download the Planck PR3 SMICA-noSZ hal
 
 Use one `output_dir`. First run downloads 2 x 201 MB half-mission maps + a 201 MB mask from
 IRSA (~2-3 min each at ~1 MB/s, resumable); the downgraded nside-1024 maps are cached in
-`~/.cache/cosmo-mcp/cmb-data-mcp-server/planck_pr3_maps`, so reruns are instant.
+`~/.cache/cosmo-mcp/cmb-data-server/planck_pr3_maps`, so reruns are instant.
 Both heavy tools dispatch (`set_dispatch("perlmutter")`): the node downloads the maps itself.
 
 ## 1. Component-separated CMB maps

@@ -29,7 +29,7 @@ def cache_root(cache_dir: str | None = None) -> Path:
     else:
         root = os.environ.get("COSMO_MCP_DATA")
         base = Path(root).expanduser() if root else Path.home() / ".cache" / "cosmo-mcp"
-        p = base / "cmb-data-mcp-server"
+        p = base / "cmb-data-server"
     p = p / "planck_pr3_maps"
     p.mkdir(parents=True, exist_ok=True)
     return p
