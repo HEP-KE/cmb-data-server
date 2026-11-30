@@ -1,6 +1,6 @@
 # cmb-data-mcp-server
 
-[![CI](https://github.com/nesar-ai-assistant/cmb-data-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/cmb-data-mcp-server/actions/workflows/ci.yml)
+[![CI](https://github.com/HEP-KE/cmb-data-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/cmb-data-mcp-server/actions/workflows/ci.yml)
 `data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
 
 MCP server for public CMB data: Planck PR3 component-separated maps, Planck PR3 / ACT DR6 / SPT-3G bandpowers and lensing bandpowers, and published chains.
@@ -133,7 +133,7 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 ## Install and run
 
 ```bash
-git clone https://github.com/nesar-ai-assistant/cmb-data-mcp-server.git && cd cmb-data-mcp-server
+git clone https://github.com/HEP-KE/cmb-data-mcp-server.git && cd cmb-data-mcp-server
 uv sync                                  # creates this server's own .venv from uv.lock
 # optional extras (uv sync keeps only the extras you name, so list them together):
 #   theory   = camb, for compute_lcdm_theory_spectrum with custom params
