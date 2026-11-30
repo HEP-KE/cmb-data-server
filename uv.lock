@@ -222,7 +222,7 @@ wheels = [
 ]
 
 [[package]]
-name = "cmb-data-mcp-server"
+name = "cmb-data-server"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

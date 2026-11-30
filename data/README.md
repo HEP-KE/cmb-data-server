@@ -2,7 +2,7 @@
 
 Every file was downloaded on 2026-11-04 from the URL shown; files are verbatim unless
 noted. Larger products (Planck unbinned spectra, ACT DR6 sacc, all chains) download on
-first use into `~/.cache/cosmo-mcp/cmb-data-mcp-server` (override: `$COSMO_MCP_DATA`).
+first use into `~/.cache/cosmo-mcp/cmb-data-server` (override: `$COSMO_MCP_DATA`).
 
 | file | source URL | citation |
 |---|---|---|

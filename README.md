@@ -1,7 +1,7 @@
-# cmb-data-mcp-server
+# cmb-data-server
 
-[![CI](https://github.com/HEP-KE/cmb-data-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/cmb-data-mcp-server/actions/workflows/ci.yml)
-`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+[![CI](https://github.com/HEP-KE/cmb-data-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/cmb-data-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 MCP server for public CMB data: Planck PR3 component-separated maps, Planck PR3 / ACT DR6 / SPT-3G bandpowers and lensing bandpowers, and published chains.
 An agent can measure its own TT spectrum from Planck maps, fetch released bandpowers with covariances and compute χ² against LCDM.
@@ -48,7 +48,7 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 ### Where the data comes from
 - Bundled: small text files in `data/` (0.35 MB). Spectrum, lensing and theory tools work offline with these. Provenance is in `data/README.md`.
-- Download: maps, Planck unbinned spectra, the ACT DR6 sacc file and all chains are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/cmb-data-mcp-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04.
+- Download: maps, Planck unbinned spectra, the ACT DR6 sacc file and all chains are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/cmb-data-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04.
 - Maps come from IRSA with resumable parallel range requests. No official Nside-1024 PR3 map exists, so the Nside-2048 file always downloads first. The downgraded map and mask are cached, so later calls are instant.
 - No tool queries a live database. Pre-fetch by calling `fetch_cmb_map`, `fetch_cmb_spectrum(dataset="act_dr6")` and `fetch_cmb_chain` once.
 - Published results (best-fit theory, chains, constraints table) are for comparison only. Results carry `metadata["comparison_only"]`.
@@ -133,7 +133,7 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 ## Install and run
 
 ```bash
-git clone https://github.com/HEP-KE/cmb-data-mcp-server.git && cd cmb-data-mcp-server
+git clone https://github.com/HEP-KE/cmb-data-server.git && cd cmb-data-server
 uv sync                                  # creates this server's own .venv from uv.lock
 # optional extras (uv sync keeps only the extras you name, so list them together):
 #   theory   = camb, for compute_lcdm_theory_spectrum with custom params
@@ -150,11 +150,11 @@ Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `.
 Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
 
 ```bash
-claude mcp add cmb -- /path/to/cmb-data-mcp-server/run_server.sh
+claude mcp add cmb -- /path/to/cmb-data-server/run_server.sh
 ```
 
 Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
-[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+[the library site](https://hep-ke.github.io/hep-servers/#connect).
 
 ## Run on HPC
 
