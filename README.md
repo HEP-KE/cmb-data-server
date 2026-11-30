@@ -1,5 +1,8 @@
 # cmb-data-mcp-server
 
+[![CI](https://github.com/nesar-ai-assistant/cmb-data-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/cmb-data-mcp-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+
 MCP server for public CMB data: Planck PR3 component-separated maps, Planck PR3 / ACT DR6 / SPT-3G bandpowers and lensing bandpowers, and published chains.
 An agent can measure its own TT spectrum from Planck maps, fetch released bandpowers with covariances and compute χ² against LCDM.
 It can also make publication-style plots and compare with published constraints (for comparison only).
@@ -10,6 +13,12 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 | | |
 |---|---|
+| Category | data |
+| Domain | cosmology |
+| HPC dispatch | yes (IRI + Globus via hep-genesis) |
+| Skill prefix | `cmb` (`list_cmb_skills`, `load_cmb_skill`) |
+| Default port | `8012` (streamable-http) |
+| Hosted endpoint | none |
 | Surveys | Planck PR3 (maps, spectra, lensing, chains), ACT DR6 (spectra, lensing, chains), SPT-3G D1 (spectra, lensing), SPT-3G 2018 (spectra) |
 | Tools | 20 (3 catalog, 5 summary statistic, 4 published result, 4 meta, 4 dispatch) |
 | Skills | 6 (`skills/`) |
@@ -124,13 +133,66 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 ## Install and run
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/pip install -e ".[theory]"            # optional: camb for compute_lcdm_theory_spectrum
-.venv/bin/pip install -e ".[namaster]"          # optional: pymaster (no macOS x86_64 wheel)
-.venv/bin/python -m mcp_server                 # stdio (or ./run_server.sh)
-.venv/bin/python -m mcp_server --transport streamable-http --port 8012
-MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m network)
+git clone https://github.com/nesar-ai-assistant/cmb-data-mcp-server.git && cd cmb-data-mcp-server
+uv sync                                  # creates this server's own .venv from uv.lock
+# optional extras (uv sync keeps only the extras you name, so list them together):
+#   theory   = camb, for compute_lcdm_theory_spectrum with custom params
+#   namaster = pymaster, for measure_cmb_power_spectrum(method="namaster"); no macOS x86_64 wheel
+uv sync --extra theory --extra namaster
+./run_server.sh                          # stdio (what agent clients launch)
+./run_server.sh --transport streamable-http --port 8012   # URL endpoint at http://127.0.0.1:8012/mcp
 ```
+
+Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `./run_server.sh` as above.
+
+## Connect a client
+
+Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
+
+```bash
+claude mcp add cmb -- /path/to/cmb-data-mcp-server/run_server.sh
+```
+
+Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
+[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+
+## Run on HPC
+
+Heavy tools can run on ALCF Polaris or NERSC Perlmutter through the hep-genesis IRI engine
+(job submission via IRI, staging via Globus). The server holds no credentials, project or
+workdir and never writes batch scripts or opens SSH sessions. Results are identical to a local run.
+
+| kernel | used by | duration hint (s) |
+|---|---|---|
+| `maps.kernels.prepare_map_kernel` | `fetch_cmb_map` (download + downgrade + mask a Planck map) | 1800 |
+| `maps.kernels.measure_power_spectrum_kernel` | `measure_cmb_power_spectrum` | 900 |
+| `spectra.kernels.camb_lcdm_kernel` | `compute_lcdm_theory_spectrum` with custom parameters (CAMB) | 300 |
+| `chains.kernels.analyze_chain_kernel` | `analyze_chain` | 900 |
+
+- **Client-side (hosted servers, recommended).** `export_dispatch_pack` returns the kernels
+  (`tools/*/kernels.py`, pure numpy/scipy) with a manifest (`function`, `args_shape`, `pip_deps`,
+  `duration_hint_s`, `returns`); the client's hep-genesis harness runs them on its own facility account.
+- **Server-side (server on your own machine).** Install the hep-genesis backend
+  (`pip install -e <hep-genesis-agent>/backend[iri]`), check `auth_status`, then
+  `set_dispatch("polaris" | "perlmutter")`; heavy tools now run each call as one facility job and report
+  `computed_on`. `get_dispatch` shows the current site; `set_dispatch("local")` undoes it.
+
+The `hpc-dispatch-handoff` skill (`load_cmb_skill("hpc-dispatch-handoff")`) walks through both modes,
+for example to measure a Planck TT spectrum at high nside with `measure_cmb_power_spectrum`.
+
+## Development and tests
+
+```bash
+uv sync --extra dev
+uv run ruff check .
+uv run pytest -m "not network and not slow"   # contract + science tests (what CI runs)
+uv run pytest -m network                       # tests that download public data
+uv run python tests/smoke_server.py            # live stdio server: lists tools and prompts
+```
+
+The generic files (`mcp_server/`, `tools/meta/`, `tests/test_contract.py`,
+`tests/smoke_server.py`, CI) come from the HEP-KE MCP server standard; do not
+edit them per server. Family data conventions: [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
 ## Limitations
 
@@ -144,7 +206,7 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - `measure_cmb_power_spectrum` (anafast) has no mode-coupling inversion, Knox cosmic-variance errors only, and no noise or foreground model.
 - Not yet available: Planck PR3 lensing κ map (723 MB; IRSA served it at < 0.1 MB/s), ACT DR6 maps and κ map, PR4 (NPIPE) maps, SPT-3G D1 maps, cutouts and cross-correlation with galaxy surveys.
 
-## Citation
+## Citation and license
 
 - Planck PR3 maps: Planck Collaboration 2020, A&A 641, A4 (arXiv:1807.06208).
 - Planck PR3 spectra and best fit: Planck Collaboration 2020, A&A 641, A5 (arXiv:1907.12875); A&A 641, A6 (arXiv:1807.06209).
@@ -156,3 +218,5 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - SPT-3G 2018: Balkenhol et al. 2023, PRD 108, 023510 (arXiv:2212.05642).
 - SPT-3G D1 lensing: arXiv:2608.31136 (via spt_candl_data).
 - Published constraints: citations per entry in `tools/chains/published.py`.
+
+License: MIT (see [LICENSE](LICENSE)).
